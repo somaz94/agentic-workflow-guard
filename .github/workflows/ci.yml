@@ -72,9 +72,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ would run the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Scan the gated fixture
         id: scan
-        uses: ./
+        uses: ./.action
         with:
           path: testdata/clean
 
@@ -98,9 +108,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ would run the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Scan the risky fixture
         id: scan
-        uses: ./
+        uses: ./.action
         with:
           path: testdata/risky
           fail_on: none
@@ -127,9 +147,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ would run the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Scan the indirect fixture
         id: scan
-        uses: ./
+        uses: ./.action
         with:
           path: testdata/indirect
           fail_on: none
@@ -156,20 +186,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ would run the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Scan with the default threshold
         id: scan
         continue-on-error: true
-        uses: ./
+        uses: ./.action
         with:
           path: testdata/risky
 
       - name: Verify the step failed
         env:
           OUTCOME: ${{ steps.scan.outcome }}
+          HIGH: ${{ steps.scan.outputs.high }}
         run: |
           set -euo pipefail
-          if [ "$OUTCOME" != "failure" ]; then
-            echo "FAIL: expected failure, got $OUTCOME"
+          # The count proves the scan ran, so a failed image build cannot pass as a threshold failure.
+          if [ "$OUTCOME" != "failure" ] || [ "$HIGH" != "5" ]; then
+            echo "FAIL: expected failure with high=5, got $OUTCOME high=$HIGH"
             exit 1
           fi
           echo "PASS: high findings fail the step"
@@ -183,9 +225,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ would run the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Scan without the high rules
         id: scan
-        uses: ./
+        uses: ./.action
         with:
           path: testdata/risky
           ignore_rules: broad-tools,open-invocation,untrusted-checkout
@@ -211,9 +263,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ would run the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Scan and write SARIF
         id: scan
-        uses: ./
+        uses: ./.action
         with:
           path: testdata/risky
           fail_on: none
@@ -238,8 +300,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Stage the action from this commit
+        # ./ would run the image pinned in action.yml, not this commit's code.
+        run: |
+          set -euo pipefail
+          mkdir .action
+          git archive HEAD | tar -x -C .action
+          sed -i -E "s|^(\s*image:\s*)docker://.*|\1'Dockerfile'|" .action/action.yml
+          grep -qE "^\s*image: 'Dockerfile'$" .action/action.yml
+          echo '/.action/' >> .git/info/exclude
+
       - name: Scan this repository
-        uses: ./
+        uses: ./.action
         with:
           fail_on: low
 

@@ -45,6 +45,6 @@ make vet         # Run go vet
 
 ## CI
 
-- `ci.yml` — Unit tests with a coverage threshold, Docker build, then fixture jobs through `uses: ./`, including a scan of this repository
+- `ci.yml` — Unit tests with a coverage threshold, Docker build, then fixture jobs through `uses: ./.action`, a HEAD export whose image is switched to the Dockerfile because `uses: ./` would run the image pinned in `action.yml`, including a scan of this repository (the scan reads only the root `.github/workflows/`, so the staged `.action/` copy is not audited)
 - `use-action.yml` — The same fixtures through the released `@v1`
 - Release, changelog and community workflows follow the other Docker action repositories and call `somaz94/.github`
